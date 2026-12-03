@@ -18,7 +18,7 @@ func (t *sqlTx) SealsOfOrigins(prefix string) ([]SealRec, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []SealRec
 	for rows.Next() {
 		var r SealRec
@@ -56,7 +56,7 @@ func (t *sqlTx) EndorsementSeqs(stream, origin string, after int64) ([]int64, er
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []int64
 	for rows.Next() {
 		var s int64
@@ -73,7 +73,7 @@ func (t *sqlTx) Endorsements() ([]EndorsementRec, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []EndorsementRec
 	for rows.Next() {
 		var e EndorsementRec
@@ -95,7 +95,7 @@ func (t *sqlTx) Attestations(stream, origin string) ([]AttestationRec, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []AttestationRec
 	for rows.Next() {
 		a := AttestationRec{Stream: stream, Origin: origin}

@@ -27,9 +27,10 @@ func (w *World) piiOf(t *testing.T, e *engine.Engine, it sp.Item) (string, bool)
 
 func devicesByKind(w *World) (pos []*Device, kds *Device) {
 	for _, d := range w.Devices {
-		if d.Kind == sp.KindKDS {
+		switch d.Kind {
+		case sp.KindKDS:
 			kds = d
-		} else if d.Kind == sp.KindPOS {
+		case sp.KindPOS:
 			pos = append(pos, d)
 		}
 	}

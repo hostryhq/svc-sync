@@ -196,7 +196,7 @@ func TestApplyPackMakesThePeersKnownOnTheLAN(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	now := func() time.Time { return time.Date(2026, 11, 25, 9, 0, 0, 0, time.UTC) }
 	jws := k.pack(t, k.id, "id-1", hub.PackJWSType, func(c map[string]any) { c["revoked_device_ids"] = []string{"tab-b"} })
 	p, err := hub.VerifyPack(jws, "hub-01", hub.PackPolicy{Env: "dev"})

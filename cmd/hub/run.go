@@ -150,7 +150,7 @@ func serve(ctx context.Context, log *slog.Logger, get func(string) string, n *no
 		defer c()
 		_ = srv.Shutdown(sc)
 	}()
-	var l net.Listener = tls.NewListener(ln, h.TLSConfig())
+	l := tls.NewListener(ln, h.TLSConfig())
 	mode := "tls1.3"
 	if devlanBuild && plainRequested(get) {
 		l, mode = ln, "PLAIN HTTP (devlan)"

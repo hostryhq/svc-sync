@@ -42,9 +42,8 @@ type Directory struct {
 	faults atomic.Uint64
 	polled atomic.Bool
 
-	mu     sync.RWMutex
-	loaded bool
-	rev    revState
+	mu  sync.RWMutex
+	rev revState
 
 	creds   *cache[sp.CredentialEnvelope]
 	packs   *cache[*directory.Pack]

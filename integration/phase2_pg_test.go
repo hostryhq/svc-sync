@@ -20,7 +20,7 @@ func outboxPayloads(t *testing.T, st repository.Store, typePrefix string) [][]by
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rs.Close()
+	defer func() { _ = rs.Close() }()
 	var out [][]byte
 	for rs.Next() {
 		var b []byte
@@ -40,7 +40,7 @@ func TestOpEventsAndEmitOnPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer adm.Close()
+	defer func() { _ = adm.Close() }()
 	clean(t, adm)
 	w, err := sim.NewWorld(bg, sim.NewRand(9), sim.WorldOptions{Dir: t.TempDir(), Pos: 2, CloudDSN: appDSN(t, d), Outbox: true})
 	if err != nil {
@@ -111,7 +111,7 @@ func TestEmitDedupAndRegisterAreTenantIsolated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	a, b := "018f0000-0000-7000-8000-0000000000a0", "018f0000-0000-7000-8000-0000000000c0"
 	if err := st.InTx(bg, a, func(tx repository.Tx) error {
 		if err := tx.PutEmit(repository.EmitRec{Caller: "catalog", Key: "k", Content: "c", Origin: "cloud-1", Stream: "brand:b", Seq: 1}); err != nil {
@@ -147,7 +147,7 @@ func TestHoldFlagAndEraseEventsOnPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer adm.Close()
+	defer func() { _ = adm.Close() }()
 	clean(t, adm)
 	w, err := sim.NewWorld(bg, sim.NewRand(21), sim.WorldOptions{Dir: t.TempDir(), Pos: 2, CloudDSN: appDSN(t, d), Outbox: true})
 	if err != nil {

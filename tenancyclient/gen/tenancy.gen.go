@@ -423,7 +423,7 @@ type ClientInterface interface {
 
 	// GetStreamOwner Which organisation owns an outlet or brand stream
 	//
-	// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry.
+	// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry. Also the outlet read of identity at device activation (ADR-0014 A3.4 item 1): for an outlet the answer carries its `brand_id`, which identity stores on the device row and signs into the credential. An outlet never changes brand, so the answer never changes.
 	//
 	// Corresponds with GET /internal/v1/stream-owners/{stream_id} (the `GetStreamOwner` operationId).
 	GetStreamOwner(ctx context.Context, streamId Id, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -465,7 +465,7 @@ func (c *Client) ListOutletManualBookSeries(ctx context.Context, outletId Id, re
 
 // GetStreamOwner Which organisation owns an outlet or brand stream
 //
-// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry.
+// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry. Also the outlet read of identity at device activation (ADR-0014 A3.4 item 1): for an outlet the answer carries its `brand_id`, which identity stores on the device row and signs into the credential. An outlet never changes brand, so the answer never changes.
 //
 // Corresponds with GET /internal/v1/stream-owners/{stream_id} (the `GetStreamOwner` operationId).
 func (c *Client) GetStreamOwner(ctx context.Context, streamId Id, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -646,7 +646,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetStreamOwnerWithResponse Which organisation owns an outlet or brand stream
 	//
-	// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry.
+	// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry. Also the outlet read of identity at device activation (ADR-0014 A3.4 item 1): for an outlet the answer carries its `brand_id`, which identity stores on the device row and signs into the credential. An outlet never changes brand, so the answer never changes.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -872,7 +872,7 @@ func (c *ClientWithResponses) ListOutletManualBookSeriesWithResponse(ctx context
 
 // GetStreamOwnerWithResponse Which organisation owns an outlet or brand stream
 //
-// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry.
+// Sync gateway directory question (ADR-0005 A3.2 row 8): whether an outlet or brand id belongs to the token's tenant. 404 when it does not exist or belongs to another tenant. Found answers are cached without expiry. Also the outlet read of identity at device activation (ADR-0014 A3.4 item 1): for an outlet the answer carries its `brand_id`, which identity stores on the device row and signs into the credential. An outlet never changes brand, so the answer never changes.
 //
 // Returns a wrapper object for the known response body format(s).
 //

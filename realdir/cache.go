@@ -62,14 +62,3 @@ func (c *cache[V]) drop(k string) {
 	delete(c.m, k)
 	c.mu.Unlock()
 }
-
-// dropPrefix removes every entry whose key starts with prefix.
-func (c *cache[V]) dropPrefix(prefix string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for k := range c.m {
-		if len(k) >= len(prefix) && k[:len(prefix)] == prefix {
-			delete(c.m, k)
-		}
-	}
-}

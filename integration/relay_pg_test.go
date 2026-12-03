@@ -31,7 +31,7 @@ func TestMigrationsLetTheRelayRunWithItsGenerationCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	clean(t, st)
 	if _, err := st.DB().ExecContext(bg, `DELETE FROM outbox_relay_state`); err != nil {
 		t.Fatalf("outbox_relay_state is not migrated: %v", err)
@@ -50,7 +50,7 @@ func TestMigrationsLetTheRelayRunWithItsGenerationCheck(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 	}
 	cancel()
-	<-done
+	t.Logf("relay stopped: %v", <-done)
 	if sink.count() != 1 {
 		t.Fatalf("the relay published %d events, want 1", sink.count())
 	}

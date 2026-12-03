@@ -317,7 +317,7 @@ func (s *State) derive(rw *row) derived {
 				if _, known := def.Fields[base]; !known || !kindAllows(e.kind, fd.Policy) {
 					continue
 				}
-			} else if e.kind != sp.KInsert && e.kind != sp.KSet && e.kind != sp.KRank && !(e.kind == sp.KDelta && fd.Policy == FPDelta) {
+			} else if e.kind != sp.KInsert && e.kind != sp.KSet && e.kind != sp.KRank && (e.kind != sp.KDelta || fd.Policy != FPDelta) {
 				continue
 			}
 			switch fd.Policy {
@@ -470,7 +470,7 @@ func (s *State) Hash() string {
 			continue
 		}
 		raw, _ := sp.CanonicalJSON(d.fields)
-		fmt.Fprintf(h, "%s|%s|%v|%s\n", rw.entity, rw.id, d.gone, raw)
+		_, _ = fmt.Fprintf(h, "%s|%s|%v|%s\n", rw.entity, rw.id, d.gone, raw)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }

@@ -25,10 +25,10 @@ github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
 github.com/hostryhq/api-specs v0.0.0-20261125095947-6829f594d930 h1:3c2obxnR+4zbGmCT7htMMFvFYjJYjwqqe88Pf1imKhM=
 github.com/hostryhq/api-specs v0.0.0-20261125095947-6829f594d930/go.mod h1:SxMEo6RzeYcdX3KrSTVt7WD5XOO0xgqkaJ8rueg2nIM=
-github.com/hostryhq/go-auth v0.0.0-20261125030157-94f1970efd79 h1:OozOLYagoxbyoLrO2F1fdiMLNrjJ7SoF0xi5IHxdN0A=
-github.com/hostryhq/go-auth v0.0.0-20261125030157-94f1970efd79/go.mod h1:axy2RsM8cfUKFRNFbJpsgEAiEgpufRM8WhomcqVBJpY=
-github.com/hostryhq/go-common v0.0.0-20261125032613-92884d6c83f8 h1:X10fKz/gpBXmpbE7rW7aQ66lpAFjrSGkgT8jCiAYS3k=
-github.com/hostryhq/go-common v0.0.0-20261125032613-92884d6c83f8/go.mod h1:S9CVsQN7xgRer3MvHY3D/QonmbGAa99+nZHuIRHw930=
+github.com/hostryhq/go-auth v0.0.0-20261203030523-954ec4ae771e h1:aeHAJ/3f7MJat2W3b1eq2h2xO/awjw5LwkiG0Watw0U=
+github.com/hostryhq/go-auth v0.0.0-20261203030523-954ec4ae771e/go.mod h1:axy2RsM8cfUKFRNFbJpsgEAiEgpufRM8WhomcqVBJpY=
+github.com/hostryhq/go-common v0.0.0-20261203030519-ac032ef56644 h1:SUEFK405bzKyMguphvnYuERAtXqQIBDfEZG0/LxbWBE=
+github.com/hostryhq/go-common v0.0.0-20261203030519-ac032ef56644/go.mod h1:S9CVsQN7xgRer3MvHY3D/QonmbGAa99+nZHuIRHw930=
 github.com/hostryhq/svc-identity v0.0.0-20261125121222-d51e7435a244 h1:aEgi1crYxwluAGBcUXtNtgYbPbVrwtfTlF7m25rxjO0=
 github.com/hostryhq/svc-identity v0.0.0-20261125121222-d51e7435a244/go.mod h1:JKq/ggGW/D62oaRZxMYzJqj1OAhR0jGyixe04WVaGSE=
 github.com/hostryhq/svc-tenancy v0.0.0-20261125100105-33e2db4a3133 h1:m7Izp6RZZ9heul4pQvvoj7bXvDtH9UySnmTmRbYXgn0=

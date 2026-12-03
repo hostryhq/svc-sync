@@ -11,9 +11,10 @@ svc-sync keeps no copy of the contract. It reads the **api-specs** repository (A
 | Entity registry (owners, policies, `doc_number`, `replicated_to`) | `entities/` |
 | Bus events | `events/sync/*` |
 
-Pinned version: branch `feat/phase2-specs` at `1c94c67` (round 5: ADR-0014 A3, `14c76fd` plus the fix that intent binds name only fields the citing op records; before it `6e63014`, round 4b, ADR-0005 A3). The Go libraries are pinned in `go.mod` (go-common
-`feat/phase2-libs` @ `92884d6`, go-auth `feat/phase2-auth` @ `94f1970`); svc-identity `feat/phase2-identity` @ `2ba5adc` and svc-tenancy
-`feat/phase2-tenancy` @ `3792f07` in `identityreal/go.mod`. The checkout is found through `API_SPECS_DIR`, or as a sibling directory
+Pinned version: api-specs `main` at `7e0e15aeee909067a00ba63b8e86475a48136d06` (the generated intent and entity tables and the
+clients are regenerated from it; the tests read the checkout, so they fail on any other version if the registries differ). The Go libraries are pinned in `go.mod` (go-common
+@ `ac032ef`, go-auth @ `954ec4a`, both merged `main`); `identityreal/go.mod` pins the same two and svc-identity and svc-tenancy
+by pseudo-version of their Phase 2 commits. The checkout is found through `API_SPECS_DIR`, or as a sibling directory
 `../api-specs-p2`, then `../api-specs` (`contract/specs`). Tests fail, not skip, without it.
 
 ## What is checked here

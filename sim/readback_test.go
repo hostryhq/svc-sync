@@ -109,9 +109,7 @@ func TestRB2_HeldCodesReachTheOriginDirectlyAndThroughTheHub(t *testing.T) {
 	_, _ = w.Hub.SyncUpstream(bg)
 	must0(b.SyncHub(bg))
 	var got []sp.HeldSlot
-	for _, h := range b.HubC.OwnHeld {
-		got = append(got, h)
-	}
+	got = append(got, b.HubC.OwnHeld...)
 	if len(got) != 1 || got[0].Seq != pi.Seq || got[0].Code != sp.HoldManager {
 		t.Fatalf("own_held through the hub: %+v", got)
 	}

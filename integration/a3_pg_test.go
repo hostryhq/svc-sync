@@ -23,7 +23,7 @@ func TestSessionVerdictsAndDrainStatementsOnPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	a, b := "018f0000-0000-7000-8000-0000000000a0", "018f0000-0000-7000-8000-0000000000c0"
 	row := repository.SessionRow{Origin: "dev-1", SID: "s1", Type: sp.SessionPin, Actor: "m1", PackV: 3, PinV: 2, OpenedAt: "2026-11-25T06:00:00.000Z", Verdict: repository.VerdictPending}
 	if err := st.InTx(bg, a, func(tx repository.Tx) error {

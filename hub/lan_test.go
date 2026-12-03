@@ -112,7 +112,7 @@ func get(c *http.Client, url string) (int, string, error) {
 	if err != nil {
 		return 0, "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	b, _ := io.ReadAll(resp.Body)
 	return resp.StatusCode, string(b), nil
 }
@@ -318,7 +318,7 @@ func TestLT3_PlainHTTPToTheTLSListenerGetsNothing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	_, _ = conn.Write([]byte("GET /healthz HTTP/1.1\r\nHost: hub\r\n\r\n"))
 	_ = conn.SetReadDeadline(time.Now().Add(2 * time.Second))
 	b, _ := io.ReadAll(conn)
