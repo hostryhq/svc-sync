@@ -111,7 +111,7 @@ func (g *Gateway) recheckSeries(tx repository.Tx, code, fy string) error {
 			if err := tx.SetMeta(closeKey(code, fy), string(out)); err != nil {
 				return err
 			}
-			return tx.AddAlert("owner", "high", "series_tail_missing", fmt.Sprintf("%s/%s:%d", code, fy, gaps))
+			return tx.AddAlert("owner", "high", "series_tail_missing", fmt.Sprintf("%s/%s:%d", code, fy, gaps), st.Stream)
 		}
 		return nil
 	}

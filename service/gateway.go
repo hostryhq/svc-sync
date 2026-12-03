@@ -331,6 +331,12 @@ func (g *Gateway) Hello(ctx context.Context, tenant string, c engine.Caller, req
 	}, nil
 }
 
+// gapStream is the stream of a vector key ("origin/stream"), "" when the key does not parse.
+func gapStream(k string) string {
+	_, stream, _ := sp.SplitVKey(k)
+	return stream
+}
+
 // noteGaps raises "unrecoverable origin gap" when a node reports a vector above the cloud's and
 // no re-offer has closed it within 24 hours (S16 item 7).
 func (g *Gateway) noteGaps(ctx context.Context, tenant string, node, cloud sp.Vector) error {
@@ -366,7 +372,7 @@ func (g *Gateway) noteGaps(ctx context.Context, tenant string, node, cloud sp.Ve
 			t, _ := time.Parse(time.RFC3339, first)
 			if g.cfg.Now().Sub(t) > 24*time.Hour {
 				if done, _, _ := tx.GetMeta("gap-alerted:" + k); done == "" {
-					if err := tx.AddAlert("vendor", "high", "unrecoverable_origin_gap", k); err != nil {
+					if err := tx.AddAlert("vendor", "high", "unrecoverable_origin_gap", k, gapStream(k)); err != nil {
 						return err
 					}
 					if err := tx.SetMeta("gap-alerted:"+k, "1"); err != nil {
@@ -493,7 +499,7 @@ func (g *Gateway) EngineFor(tenant string) *engine.Engine { return g.engineFor(t
 var ErrNotFound = errors.New("service: not found")
 
 func (g *Gateway) alert(tx repository.Tx, aud, sev, kind string, rec repository.OpRec) error {
-	return tx.AddAlert(aud, sev, kind, fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq))
+	return tx.AddAlert(aud, sev, kind, fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq), rec.Stream)
 }
 
 // answerUnbound answers a node's list of slots taken by hash with the cloud's own hash for each, and
@@ -528,7 +534,7 @@ func (g *Gateway) answerUnbound(ctx context.Context, tenant string, c engine.Cal
 			} else if done {
 				continue
 			}
-			if err := tx.AddAlert("vendor", "high", "chain_conflict", key); err != nil {
+			if err := tx.AddAlert("vendor", "high", "chain_conflict", key, cf.Stream); err != nil {
 				return err
 			}
 			if err := tx.SetMeta("chain-conflict-alerted:"+key, "1"); err != nil {

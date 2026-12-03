@@ -15,10 +15,10 @@ func TestHubStoreSealsAlertDetailAndApprovalReason(t *testing.T) {
 	ctx := context.Background()
 	const detail, reason = "series INV/2627:3 held by Ravi Menon's tablet", "customer Priya Nair asked for the discount in person"
 	if err := s.InTx(ctx, tenant, func(tx repository.Tx) error {
-		if err := tx.AddAlert("owner", "high", "series_tail_missing", detail); err != nil {
+		if err := tx.AddAlert("owner", "high", "series_tail_missing", detail, ""); err != nil {
 			return err
 		}
-		if err := tx.AddAlert("owner", "high", "series_tail_missing", "other detail"); err != nil {
+		if err := tx.AddAlert("owner", "high", "series_tail_missing", "other detail", ""); err != nil {
 			return err
 		}
 		if err := tx.PutApprovalVerdict("d1", "ap1", "pending"); err != nil {
@@ -69,10 +69,10 @@ func TestAlertDetailCopiedToAnotherRowFailsAsTampered(t *testing.T) {
 	s := openEnc(t, dir, devProvider(t, dir, "key"))
 	ctx := context.Background()
 	if err := s.InTx(ctx, tenant, func(tx repository.Tx) error {
-		if err := tx.AddAlert("owner", "high", "k", "first"); err != nil {
+		if err := tx.AddAlert("owner", "high", "k", "first", ""); err != nil {
 			return err
 		}
-		return tx.AddAlert("owner", "high", "k", "second")
+		return tx.AddAlert("owner", "high", "k", "second", "")
 	}); err != nil {
 		t.Fatal(err)
 	}
