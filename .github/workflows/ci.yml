@@ -16,6 +16,8 @@ permissions:
 jobs:
   go:
     uses: hostryhq/.github/.github/workflows/go-ci.yml@main
+    with:
+      api-specs-ref: 7e0e15aeee909067a00ba63b8e86475a48136d06
 
   # Deterministic simulator (ADR-0002 S15) over a short fixed seed range; a failure is reproducible
   # by its seed. Longer soaks belong in the nightly run, not on pull requests.
