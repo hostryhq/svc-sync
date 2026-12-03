@@ -51,7 +51,7 @@ func Stamp(ctx context.Context, dsn, epochID string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 	return restoretest.Stamp(ctx, db, dialect, restore.Epoch{EpochID: epochID, Class: "test"})
 }
 

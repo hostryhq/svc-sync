@@ -91,7 +91,7 @@ func TestHubStoreHoldsNoValueInTheClear(t *testing.T) {
 		t.Fatalf("a store opened with another key provider: %v", err)
 	}
 	s2 := openEnc(t, dir, p) // the right provider reopens it and reads the same value
-	defer s2.Close()
+	defer func() { _ = s2.Close() }()
 	if err := s2.InTx(ctx, tenant, func(tx repository.Tx) error {
 		v, ok, err := tx.GetMeta("pack")
 		if err != nil || !ok || v != `{"member":"Asha Kumar"}` {
@@ -107,7 +107,7 @@ func TestHubStoreHoldsNoValueInTheClear(t *testing.T) {
 func TestCiphertextCopiedToAnotherRowFailsAsTampered(t *testing.T) {
 	dir := t.TempDir()
 	s := openEnc(t, dir, devProvider(t, dir, "key"))
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	ctx := context.Background()
 	if err := s.InTx(ctx, tenant, func(tx repository.Tx) error {
 		if err := tx.PutPII("outlet:o", "d1", 1, `{"customer":{"a":{"phone":"1"}}}`); err != nil {
@@ -137,7 +137,7 @@ func TestCiphertextCopiedToAnotherRowFailsAsTampered(t *testing.T) {
 func TestErasedValueLeavesNoCiphertextInTheFileOrTheWAL(t *testing.T) {
 	dir := t.TempDir()
 	s := openEnc(t, dir, devProvider(t, dir, "key"))
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	ctx := context.Background()
 	if err := s.InTx(ctx, tenant, func(tx repository.Tx) error {
 		return tx.PutPII("outlet:o", "d1", 1, `{"customer":{"a":{"phone":"+919800000001","~s:phone":"c2FsdA"}}}`)

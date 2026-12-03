@@ -416,7 +416,7 @@ func (t *sqlTx) query(q string, a ...any) (*sql.Rows, error) {
 const opCols = `stream, origin, seq, h, ph, body, status, reason, marks, intent, hlc, arr`
 
 func (t *sqlTx) scanOps(rows *sql.Rows) ([]OpRec, error) {
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []OpRec
 	for rows.Next() {
 		o := OpRec{Tenant: t.tenant}
@@ -485,7 +485,7 @@ func (t *sqlTx) Heads() ([]HeadRow, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []HeadRow
 	for rows.Next() {
 		var h HeadRow
@@ -540,7 +540,7 @@ func (t *sqlTx) SealSeqs(stream, origin string, after int64) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []int64
 	for rows.Next() {
 		var s int64
@@ -617,7 +617,7 @@ func (t *sqlTx) MetaPrefix(prefix string) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	out := map[string]string{}
 	for rows.Next() {
 		var k, v string
@@ -664,7 +664,7 @@ func (t *sqlTx) PIIRefs() ([][3]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out [][3]string
 	for rows.Next() {
 		var s, o string
@@ -739,7 +739,7 @@ func (t *sqlTx) PendingSessions() ([]SessionRow, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []SessionRow
 	for rows.Next() {
 		var r SessionRow
@@ -800,7 +800,7 @@ func (t *sqlTx) PendingApprovals() ([]ApprovalRow, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []ApprovalRow
 	for rows.Next() {
 		var r ApprovalRow
@@ -829,7 +829,7 @@ func (t *sqlTx) scanDrains(rows *sql.Rows, err error) ([]DrainRec, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []DrainRec
 	for rows.Next() {
 		var d DrainRec
@@ -868,7 +868,7 @@ func (t *sqlTx) Register() ([]RegisterEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []RegisterEntry
 	for rows.Next() {
 		e := RegisterEntry{Tenant: t.tenant}
@@ -905,7 +905,7 @@ func (t *sqlTx) Forks() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []string
 	for rows.Next() {
 		var o, s string
@@ -965,7 +965,7 @@ func (t *sqlTx) Alerts() ([]Alert, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []Alert
 	for rows.Next() {
 		a := Alert{Tenant: t.tenant}

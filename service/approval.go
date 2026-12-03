@@ -88,7 +88,7 @@ func (g *Gateway) checkApproval(tx repository.Tx, b sp.Body, in sp.Intent, strea
 	if row.Citer != "" && row.Citer != me {
 		mine, e1 := sp.ParseHLC(b.HLC)
 		held, e2 := sp.ParseHLC(row.CiterHLC)
-		if e1 != nil || e2 != nil || !(mine < held) {
+		if e1 != nil || e2 != nil || mine >= held {
 			return fail(ApprovalReused)
 		}
 		displaces = true

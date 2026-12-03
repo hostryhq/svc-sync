@@ -60,7 +60,7 @@ func activate(log *slog.Logger, get func(string) string) error {
 	if err != nil {
 		return err
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	if err := hub.StorePack(ctx, st, act.Pack.Tenant, act.Pack.Raw); err != nil {
 		return err
 	}

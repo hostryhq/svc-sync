@@ -6,8 +6,8 @@ module github.com/hostryhq/svc-sync/identityreal
 go 1.27
 
 require (
-	github.com/hostryhq/go-auth v0.0.0-20261125030157-94f1970efd79
-	github.com/hostryhq/go-common v0.0.0-20261125032613-92884d6c83f8
+	github.com/hostryhq/go-auth v0.0.0-20261203030523-954ec4ae771e
+	github.com/hostryhq/go-common v0.0.0-20261203030519-ac032ef56644
 	github.com/hostryhq/svc-identity v0.0.0-20261125121222-d51e7435a244
 	github.com/hostryhq/svc-sync v0.0.0
 	github.com/jackc/pgx/v5 v5.13.0

@@ -19,7 +19,7 @@ func TestErasedPIIIsScrubbedFromTheOutboxBeforeARepublish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer adm.Close()
+	defer func() { _ = adm.Close() }()
 	clean(t, adm)
 	w, err := sim.NewWorld(bg, sim.NewRand(41), sim.WorldOptions{Dir: t.TempDir(), Pos: 1, NoHub: true, CloudDSN: appDSN(t, d), Outbox: true})
 	if err != nil {

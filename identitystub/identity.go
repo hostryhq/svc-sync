@@ -413,7 +413,7 @@ func (i *Identity) StillHolds(tenant, _, actor, perm string) bool {
 // pin_v and the opening time; approval: those of the approval record). An invalid proof is any other string.
 func (i *Identity) MintProof(q ProofQuestion) string {
 	mac := hmac.New(sha256.New, i.secret)
-	fmt.Fprintf(mac, "%s|%s|%s|%s|%d|%d|%s|%s|%s|%s|%s|%s|%s", q.Kind, q.Device, q.Member, q.SID, q.PackV, q.PinV, q.OpenedAt.UTC().Format("2006-01-02T15:04:05.000Z"),
+	_, _ = fmt.Fprintf(mac, "%s|%s|%s|%s|%d|%d|%s|%s|%s|%s|%s|%s|%s", q.Kind, q.Device, q.Member, q.SID, q.PackV, q.PinV, q.OpenedAt.UTC().Format("2006-01-02T15:04:05.000Z"),
 		q.ApprovalID, q.Permission, q.Target, q.Requester, q.ActionHash, q.ApprovedAt.UTC().Format("2006-01-02T15:04:05.000Z"))
 	return "p2:" + hex.EncodeToString(mac.Sum(nil))[:24]
 }

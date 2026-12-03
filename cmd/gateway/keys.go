@@ -32,7 +32,7 @@ func (k keyLoader) Load(ctx context.Context) (auth.KeyDoc, error) {
 		if err != nil {
 			return auth.KeyDoc{}, err
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if resp.StatusCode != http.StatusOK {
 			return auth.KeyDoc{}, errors.New("jwks: status " + resp.Status)
 		}

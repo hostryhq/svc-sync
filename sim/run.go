@@ -71,7 +71,6 @@ type runner struct {
 	lossDev           *Device
 	removedAt         int
 	removed           bool
-	skewDev           *Device
 }
 
 func (r *runner) logf(f string, a ...any) {
@@ -94,7 +93,7 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer os.RemoveAll(d)
+		defer func() { _ = os.RemoveAll(d) }()
 		opt.Dir = d
 	}
 	rng := NewRand(opt.Seed)

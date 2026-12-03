@@ -110,7 +110,7 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	if err := st.CheckAppRole(ctx); err != nil {
 		if privilegedRoleAllowed(os.Getenv("HOSTRY_ENV")) {
 			log.Warn("development only: " + err.Error())

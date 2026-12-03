@@ -83,9 +83,10 @@ func TestKL1_FortyUnsyncedBillsTwentyFiveSealedFifteenNotAreRecovered(t *testing
 	for _, e := range rep.Entries {
 		if e.Code == oldSale {
 			n++
-			if e.Mark == "recovered_unsealed" {
+			switch e.Mark {
+			case "recovered_unsealed":
 				tailBills++
-			} else if e.Mark == "recovered_sealed" {
+			case "recovered_sealed":
 				sealedBills++
 			}
 		}
@@ -288,7 +289,7 @@ func TestKL5_OldKeyHolderIsRefusedAndItsDrainBecomesAForkNeitherSideReleasable(t
 	}
 	// It drains different content for the same slots, signed with the old key.
 	st := must(repository.Open("file:" + t.TempDir() + "/clone.db"))
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	clone := engine.New(engine.Config{Role: engine.RoleDevice, Tenant: w.Tenant, Outlet: w.Outlet, Origin: old, Key: oldKey, Store: st, Trust: a.Cache,
 		Clock: sp.NewClock(w.Clock.Now), Series: seriesSrc{&Device{saleCode: "AAA"}}})
 	for i := 0; i < 4; i++ {

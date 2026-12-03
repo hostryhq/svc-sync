@@ -38,7 +38,11 @@ func (k *KeyPair) PublicB64() string { return EncodePub(&k.Priv.PublicKey) }
 
 // EncodePub encodes a public key.
 func EncodePub(p *ecdsa.PublicKey) string {
-	return b64.EncodeToString(elliptic.Marshal(elliptic.P256(), p.X, p.Y)) //nolint:staticcheck // fixed-size point format is the wire format
+	pt, err := p.Bytes() // uncompressed SEC1 point, the wire format
+	if err != nil {
+		return ""
+	}
+	return b64.EncodeToString(pt)
 }
 
 // DecodePub decodes EncodePub output.
@@ -47,11 +51,11 @@ func DecodePub(s string) (*ecdsa.PublicKey, error) {
 	if err != nil || len(raw) != 65 || raw[0] != 4 {
 		return nil, errors.New("syncproto: bad public key")
 	}
-	x, y := new(big.Int).SetBytes(raw[1:33]), new(big.Int).SetBytes(raw[33:])
-	if !elliptic.P256().IsOnCurve(x, y) { //nolint:staticcheck
+	k, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), raw)
+	if err != nil {
 		return nil, errors.New("syncproto: point not on curve")
 	}
-	return &ecdsa.PublicKey{Curve: elliptic.P256(), X: x, Y: y}, nil
+	return k, nil
 }
 
 // Sign signs msg (ES256, raw r||s, base64url).

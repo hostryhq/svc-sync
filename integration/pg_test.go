@@ -51,7 +51,7 @@ func appDSN(t *testing.T, admin string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	for _, q := range []string{
 		`DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sync_app') THEN CREATE ROLE sync_app LOGIN PASSWORD 'sync-app-dev-only'; END IF; END $$`,
 		`GRANT USAGE, CREATE ON SCHEMA public TO sync_app`,
@@ -115,7 +115,7 @@ func TestRowLevelSecurityIsolatesTenants(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	a, b := "018f0000-0000-7000-8000-0000000000a0", "018f0000-0000-7000-8000-0000000000c0"
 	put := func(tenant string) {
 		err := st.InTx(bg, tenant, func(tx repository.Tx) error {
@@ -159,13 +159,13 @@ func TestOutboxRowIsWrittenInTheSameTransactionAsTheOp(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer adm.Close()
+	defer func() { _ = adm.Close() }()
 	clean(t, adm)
 	st, err := repository.Open(appDSN(t, admin))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	tenant := "018f0000-0000-7000-8000-0000000000a0"
 	env := func() events.Envelope {
 		return events.Envelope{ID: ids.New(), Type: "sync.op.stored", V: 1, Source: "sync", TenantID: ids.ID(tenant), Key: "d1/outlet:o", KeySeq: 1,
@@ -205,7 +205,7 @@ func TestGatewayPublishesAcceptedOpsToTheOutbox(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer adm.Close()
+	defer func() { _ = adm.Close() }()
 	clean(t, adm)
 	w, err := sim.NewWorld(bg, sim.NewRand(7), sim.WorldOptions{Dir: t.TempDir(), Pos: 2, CloudDSN: appDSN(t, d), Outbox: true})
 	if err != nil {
@@ -260,7 +260,7 @@ func TestStartupRefusesARoleThatBypassesRowLevelSecurity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	if err := st.CheckAppRole(bg); err != nil {
 		t.Fatalf("the service role must pass: %v", err)
 	}
@@ -280,7 +280,7 @@ func TestAuditTablesAreRowLevelIsolated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	a, b := "018f0000-0000-7000-8000-0000000000a0", "018f0000-0000-7000-8000-0000000000c0"
 	sink := &repository.AccessSink{S: st}
 	for i, tenant := range []string{a, b} {

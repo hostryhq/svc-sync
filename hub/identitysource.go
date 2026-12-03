@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/big"
 	"net/http"
 	"strings"
 	"sync"
@@ -34,9 +33,12 @@ type Jwk struct {
 
 // JwkOf converts a device key.
 func JwkOf(pub *ecdsa.PublicKey) Jwk {
-	x, y := make([]byte, 32), make([]byte, 32)
-	pub.X.FillBytes(x)
-	pub.Y.FillBytes(y)
+	// Uncompressed SEC1 point: 0x04 || X (32 bytes) || Y (32 bytes).
+	pt, err := pub.Bytes()
+	if err != nil || len(pt) != 65 {
+		return Jwk{} // not a valid P-256 point; Pub rejects the empty JWK
+	}
+	x, y := pt[1:33], pt[33:]
 	return Jwk{Kty: "EC", Crv: "P-256", X: encodeB64(x), Y: encodeB64(y)}
 }
 
@@ -47,8 +49,17 @@ func (j Jwk) Pub() (*ecdsa.PublicKey, error) {
 	if j.Kty != "EC" || j.Crv != "P-256" || errx != nil || erry != nil {
 		return nil, errors.New("hub: bad JWK")
 	}
-	k := &ecdsa.PublicKey{Curve: elliptic.P256(), X: new(big.Int).SetBytes(x), Y: new(big.Int).SetBytes(y)}
-	if !k.Curve.IsOnCurve(k.X, k.Y) { //nolint:staticcheck // validating a published point
+	// Coordinates are left-padded to 32 bytes so a JWK that trimmed leading zeros is still accepted.
+	x, y = bytes.TrimLeft(x, "\x00"), bytes.TrimLeft(y, "\x00")
+	if len(x) > 32 || len(y) > 32 {
+		return nil, errors.New("hub: point not on curve")
+	}
+	pt := make([]byte, 65)
+	pt[0] = 4
+	copy(pt[33-len(x):33], x)
+	copy(pt[65-len(y):], y)
+	k, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pt) // validates the point is on the curve
+	if err != nil {
 		return nil, errors.New("hub: point not on curve")
 	}
 	return k, nil
@@ -273,7 +284,7 @@ func (c *IdentityClient) do(ctx context.Context, method, path, bearer string, in
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode/100 != 2 {
 		var p struct{ Code string }

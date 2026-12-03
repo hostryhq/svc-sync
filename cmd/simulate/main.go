@@ -123,6 +123,6 @@ func record(seed uint64, what string) {
 	if err != nil {
 		return
 	}
-	defer f.Close()
-	fmt.Fprintf(f, "%s seed=%d %s\n", time.Now().UTC().Format(time.RFC3339), seed, what)
+	defer func() { _ = f.Close() }()
+	_, _ = fmt.Fprintf(f, "%s seed=%d %s\n", time.Now().UTC().Format(time.RFC3339), seed, what)
 }
