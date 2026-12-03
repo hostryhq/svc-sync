@@ -74,7 +74,7 @@ func (g *Gateway) filterBeyondStatement(ctx context.Context, tenant, origin stri
 					if err := tx.PutFork(it.Stream, it.Origin, it.Seq, it.H, it.Body, origin); err != nil {
 						return err
 					}
-					if err := tx.AddAlert("vendor", "high", "drain_beyond_statement", fmt.Sprintf("%s/%s/%d", it.Origin, it.Stream, it.Seq)); err != nil {
+					if err := tx.AddAlert("vendor", "high", "drain_beyond_statement", fmt.Sprintf("%s/%s/%d", it.Origin, it.Stream, it.Seq), it.Stream); err != nil {
 						return err
 					}
 					refused = append(refused, sp.Refusal{Origin: it.Origin, Stream: it.Stream, Seq: it.Seq, Reason: sp.ReasonFork})
@@ -106,7 +106,7 @@ func (g *Gateway) acceptDrainStatement(ctx context.Context, tenant string, c eng
 			if err := tx.PutDrain(rec); err != nil {
 				return err
 			}
-			return tx.AddAlert("vendor", "high", "drain_statement_refused", origin+": "+detail)
+			return tx.AddAlert("vendor", "high", "drain_statement_refused", origin+": "+detail, "")
 		}
 		prior, err := tx.Drains(origin)
 		if err != nil {

@@ -20,9 +20,10 @@ import (
 // Review H2: the manager and vendor endpoints go through the go-auth guard.
 
 const (
-	pRead    = service.PermQuarantineRead
-	pManage  = service.PermQuarantineManage
-	pConfirm = service.PermQuarantineConfirm
+	pRead       = service.PermQuarantineRead
+	pManage     = service.PermQuarantineManage
+	pExceptions = service.PermExceptionsRead
+	pConfirm    = service.PermQuarantineConfirm
 )
 
 func (w *World) mint(s authtest.Spec) string {
@@ -276,3 +277,46 @@ func TestH2_UnsealedTailReleaseNeedsDeviceRecoverOutsideCaution(t *testing.T) {
 
 var _ = engine.ZeroStamp
 var _ = http.StatusOK
+
+// RM2: the alert list is outlet-scoped like the quarantine list. A manager of another outlet sees no alert of this
+// outlet, an outlet manager sees their own outlet's alert and not a brand-stream one, and only an all-outlets
+// grant sees both.
+func TestRM2_AlertsAreOutletScoped(t *testing.T) {
+	w, _ := newTestWorld(t, 41, WorldOptions{Pos: 2})
+	a, b := w.Devices[0], w.Devices[1]
+	w.billAs(t, a, b.SaleCode(), "tax_invoice") // outlet stream, foreign series: quarantined, owner alert
+	a.Skew = 3 * time.Hour
+	must(a.PriceOp(NewRand(2))) // brand stream, clock review: quarantined, owner alert
+	a.Skew = 0
+	w.toCloud(t, a)
+	perms := []string{pExceptions}
+	inOutlet := w.mint(authtest.Spec{Type: auth.TypeUser, Grants: authtest.Grants([]string{w.Outlet}, perms...)})
+	otherOutlet := w.mint(authtest.Spec{Type: auth.TypeUser, Grants: authtest.Grants([]string{"018f0000-0000-7000-8000-0000000000ff"}, perms...)})
+	allOutlets := w.mint(authtest.Spec{Type: auth.TypeUser, Grants: authtest.Grants(nil, perms...)})
+	count := func(tok string) int {
+		code, body := w.adminCall("GET", "/sync/v1/alerts", tok, "", nil)
+		var out struct {
+			Items []struct {
+				Code, Audience string
+			} `json:"items"`
+		}
+		if code != 200 || json.Unmarshal([]byte(body), &out) != nil {
+			t.Fatalf("alerts: status %d body %q", code, body)
+		}
+		for _, it := range out.Items {
+			if it.Audience == "vendor" {
+				t.Fatalf("a vendor alert reached a member token: %+v", it)
+			}
+		}
+		return len(out.Items)
+	}
+	if n := count(allOutlets); n < 2 {
+		t.Fatalf("setup: the all-outlets reader sees %d alerts, want at least 2 (outlet and brand)", n)
+	}
+	if n := count(otherOutlet); n != 0 {
+		t.Fatalf("a manager of another outlet sees %d alerts of this tenant, want 0", n)
+	}
+	if n, all := count(inOutlet), count(allOutlets); n < 1 || n >= all {
+		t.Fatalf("the outlet manager sees %d of %d alerts, want their outlet's but not the brand-stream one", n, all)
+	}
+}

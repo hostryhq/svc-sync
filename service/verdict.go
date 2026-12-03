@@ -481,7 +481,7 @@ func (g *Gateway) stored(tx repository.Tx, e *engine.Engine, rec repository.OpRe
 				return err
 			}
 		}
-		if err := tx.AddAlert(aud, sev, "quarantined:"+v.Reason, fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq)); err != nil {
+		if err := tx.AddAlert(aud, sev, "quarantined:"+v.Reason, fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq), rec.Stream); err != nil {
 			return err
 		}
 		var body *sp.Body
@@ -591,5 +591,5 @@ func (g *Gateway) onFork(tx repository.Tx, c engine.Caller, rec repository.OpRec
 			return err
 		}
 	}
-	return tx.AddAlert("vendor", "high", "fork", fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq))
+	return tx.AddAlert("vendor", "high", "fork", fmt.Sprintf("%s/%s/%d", rec.Origin, rec.Stream, rec.Seq), rec.Stream)
 }

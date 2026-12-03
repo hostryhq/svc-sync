@@ -140,7 +140,10 @@ type DrainRec struct {
 // Alert is an owner or vendor alert raised by a verdict.
 type Alert struct {
 	Tenant, Audience, Severity, Kind, Detail string
-	ID                                       int64
+	// Stream is the stream the alert concerns ("outlet:<id>" for an outlet, "" when it belongs to no single outlet). The outlet
+	// scope of a reader is applied to it, as on the quarantine list (RM2); an empty stream needs the all-outlets grant.
+	Stream string
+	ID     int64
 }
 
 // Store opens transactions.
@@ -234,7 +237,8 @@ type Tx interface {
 	// PutAudit appends a tenant-visible decision record; Audit lists them.
 	PutAudit(a AuditRec) error
 	Audit() ([]AuditRec, error)
-	AddAlert(audience, severity, kind, detail string) error
+	// AddAlert raises an alert. stream is the stream it concerns, "" for none (visible to all-outlets readers only).
+	AddAlert(audience, severity, kind, detail, stream string) error
 	Alerts() ([]Alert, error)
 	// PutEmit and GetEmit are the idempotency record of the cloud emit (emit_dedup).
 	PutEmit(e EmitRec) error
@@ -946,7 +950,7 @@ func (t *sqlTx) RecoveryByOld(old string) (Recovery, bool, error) {
 	return t.getRecovery("old_device", old)
 }
 
-func (t *sqlTx) AddAlert(audience, severity, kind, detail string) error {
+func (t *sqlTx) AddAlert(audience, severity, kind, detail, stream string) error {
 	id, err := t.NextCounter("alert")
 	if err != nil {
 		return err
@@ -957,11 +961,11 @@ func (t *sqlTx) AddAlert(audience, severity, kind, detail string) error {
 	if err != nil {
 		return err
 	}
-	return t.exec(`INSERT INTO alerts (tenant_id, id, audience, severity, kind, detail) VALUES (?,?,?,?,?,?)`, t.tenant, id, audience, severity, kind, sealed)
+	return t.exec(`INSERT INTO alerts (tenant_id, id, audience, severity, kind, detail, stream) VALUES (?,?,?,?,?,?,?)`, t.tenant, id, audience, severity, kind, sealed, stream)
 }
 
 func (t *sqlTx) Alerts() ([]Alert, error) {
-	rows, err := t.query(`SELECT id, audience, severity, kind, detail FROM alerts WHERE tenant_id=? ORDER BY id`, t.tenant)
+	rows, err := t.query(`SELECT id, audience, severity, kind, detail, stream FROM alerts WHERE tenant_id=? ORDER BY id`, t.tenant)
 	if err != nil {
 		return nil, err
 	}
@@ -969,7 +973,7 @@ func (t *sqlTx) Alerts() ([]Alert, error) {
 	var out []Alert
 	for rows.Next() {
 		a := Alert{Tenant: t.tenant}
-		if err := rows.Scan(&a.ID, &a.Audience, &a.Severity, &a.Kind, &a.Detail); err != nil {
+		if err := rows.Scan(&a.ID, &a.Audience, &a.Severity, &a.Kind, &a.Detail, &a.Stream); err != nil {
 			return nil, err
 		}
 		var err error

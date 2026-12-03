@@ -174,21 +174,26 @@ func (g *Gateway) ListRegister(ctx context.Context) (RegisterReport, error) {
 	return rep, err
 }
 
-// ListAlerts lists the alerts the caller may read. Vendor-audience alerts (chain conflicts, gaps)
+// ListAlerts lists the alerts the caller may read, narrowed to the outlets of the caller's sync.exceptions.read grant (an alert
+// of no single outlet needs the all-outlets grant). Vendor-audience alerts (chain conflicts, gaps)
 // are read in a support session only.
 func (g *Gateway) ListAlerts(ctx context.Context) ([]repository.Alert, error) {
-	if _, err := auth.ScopeFor(ctx, PermExceptionsRead); err != nil {
+	scope, err := auth.ScopeFor(ctx, PermExceptionsRead)
+	if err != nil {
 		return nil, err
 	}
 	p, _ := auth.PrincipalFrom(ctx)
 	out := []repository.Alert{}
-	err := g.audited(ctx, func(tx repository.Tx) error {
+	err = g.audited(ctx, func(tx repository.Tx) error {
 		all, err := tx.Alerts()
 		if err != nil {
 			return err
 		}
 		for _, a := range all {
 			if a.Audience == "vendor" && p.Type != auth.TypeSupport {
+				continue
+			}
+			if !inScope(scope, a.Stream) { // RM2: another outlet's alert, or a tenant-wide one without the all-outlets grant
 				continue
 			}
 			out = append(out, a)
