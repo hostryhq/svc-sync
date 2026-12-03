@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   go:
-    uses: hostryhq/.github/.github/workflows/go-ci.yml@edbe09dac82d129b2fdffa01a2ec53460cb28cf1 # .github PR #5 head, 2026-12-03
+    uses: hostryhq/.github/.github/workflows/go-ci.yml@1dbdfa1ffbe2100c4515e259c2dbaecaf0894a75 # .github PR #5 head, 2026-12-03
     with:
       api-specs-ref: 7e0e15aeee909067a00ba63b8e86475a48136d06
 
@@ -69,7 +69,7 @@ jobs:
           if grep -q -e '--- SKIP' "$RUNNER_TEMP/it.log"; then echo "integration tests were skipped" >&2; exit 1; fi
 
   secrets-scan:
-    uses: hostryhq/.github/.github/workflows/gitleaks.yml@edbe09dac82d129b2fdffa01a2ec53460cb28cf1 # .github PR #5 head, 2026-12-03
+    uses: hostryhq/.github/.github/workflows/gitleaks.yml@1dbdfa1ffbe2100c4515e259c2dbaecaf0894a75 # .github PR #5 head, 2026-12-03
 
   # Single status check for the ruleset: "ci / required".
   required:
